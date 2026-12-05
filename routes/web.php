@@ -10,6 +10,7 @@ use App\Http\Controllers\CertificateTemplateController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CourseSessionController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmployerController;
 use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\EquipmentController;
 use App\Http\Controllers\EvaluationFormController;
@@ -117,6 +118,21 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission.any:TRAINEES_MANAGE,WARNINGS_MANAGE')->group(function () {
         Route::get('trainees', [TraineeController::class, 'index'])->name('trainees.index');
         Route::get('trainees/{trainee}', [TraineeController::class, 'show'])->name('trainees.show')->whereNumber('trainee');
+    });
+
+    // جهات العمل: إدارة كاملة لمن يملك EMPLOYERS_MANAGE، وقراءة الإحصاءات لمن يدير المتدربين أو التقارير.
+    Route::middleware('permission.any:EMPLOYERS_MANAGE')->group(function () {
+        Route::get('employers/create', [EmployerController::class, 'create'])->name('employers.create');
+        Route::post('employers', [EmployerController::class, 'store'])->name('employers.store');
+        Route::get('employers/{employer}/edit', [EmployerController::class, 'edit'])->name('employers.edit')->whereNumber('employer');
+        Route::match(['put', 'patch'], 'employers/{employer}', [EmployerController::class, 'update'])->name('employers.update')->whereNumber('employer');
+        Route::delete('employers/{employer}', [EmployerController::class, 'destroy'])->name('employers.destroy')->whereNumber('employer');
+    });
+
+    Route::middleware('permission.any:EMPLOYERS_MANAGE,TRAINEES_MANAGE,REPORTS_VIEW')->group(function () {
+        Route::get('employers/map-data', [EmployerController::class, 'mapData'])->name('employers.map-data');
+        Route::get('employers', [EmployerController::class, 'index'])->name('employers.index');
+        Route::get('employers/{employer}', [EmployerController::class, 'show'])->name('employers.show')->whereNumber('employer');
     });
 
     // إنذارات المتدربين: صلاحية WARNINGS_MANAGE مستقلة عن إدارة ملف المتدرب.

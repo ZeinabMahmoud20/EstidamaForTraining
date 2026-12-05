@@ -28,7 +28,7 @@ abstract class TrainerRequest extends FormRequest
             'provider_id' => ['nullable', 'integer', 'exists:training_providers,id'],
             'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
             'national_id' => [
-                'nullable', 'string', 'max:20',
+                'nullable', 'digits:14',
                 Rule::unique('trainers', 'national_id')->ignore($trainerId),
             ],
             'full_name' => ['required', 'string', 'max:200'],
@@ -68,7 +68,13 @@ abstract class TrainerRequest extends FormRequest
             ->filter(fn ($value) => filled($value))
             ->isNotEmpty();
 
+        $nationalId = trim((string) $this->input('national_id'));
+        $nationalId = $nationalId === '' ? null : $nationalId;
+        $gender = Gender::fromNationalId($nationalId);
+
         $this->merge([
+            'national_id' => $nationalId,
+            'gender' => $gender?->value ?? $this->input('gender'),
             'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,
             'specialties' => array_values(array_filter(
                 (array) $this->input('specialties', []),
@@ -90,6 +96,7 @@ abstract class TrainerRequest extends FormRequest
     {
         return [
             'required' => 'حقل :attribute مطلوب.',
+            'digits' => 'حقل :attribute يجب أن يكون :digits رقمًا.',
             'string' => 'حقل :attribute يجب أن يكون نصًا.',
             'max.string' => 'حقل :attribute يجب ألا يتجاوز :max حرفًا.',
             'integer' => 'حقل :attribute يجب أن يكون عددًا صحيحًا.',

@@ -3,6 +3,8 @@
 namespace Database\Factories;
 
 use App\Enums\Gender;
+use App\Enums\TraineeType;
+use App\Models\Employer;
 use App\Models\Trainee;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -22,10 +24,14 @@ class TraineeFactory extends Factory
             'نور الهدى صابر',
         ];
 
+        $nationalId = fake()->unique()->numerify('3#############');
+        $gender = Gender::fromNationalId($nationalId) ?? Gender::Male;
+
         return [
-            'national_id' => fake()->unique()->numerify('3#############'),
+            'national_id' => $nationalId,
             'full_name' => fake()->randomElement($names),
-            'gender' => fake()->randomElement(Gender::cases()),
+            'trainee_type' => TraineeType::Employee,
+            'gender' => $gender,
             'birth_date' => fake()->dateTimeBetween('-55 years', '-18 years')->format('Y-m-d'),
             'phone' => fake()->numerify('01#########'),
             'email' => fake()->unique()->safeEmail(),
@@ -33,10 +39,24 @@ class TraineeFactory extends Factory
             'education_level_id' => null,
             'qualification' => fake()->randomElement(['بكالوريوس', 'ماجستير', 'دبلوم', 'ثانوية عامة']),
             'years_experience' => fake()->numberBetween(0, 30),
+            'employer_id' => Employer::factory(),
             'job_title' => fake()->randomElement(['محاسب', 'مهندس', 'إداري', 'فني', 'معلم']),
             'job_grade_id' => null,
+            'hire_date' => fake()->dateTimeBetween('-15 years', '-1 year')->format('Y-m-d'),
             'is_active' => true,
         ];
+    }
+
+    public function citizen(): static
+    {
+        return $this->state(fn () => [
+            'trainee_type' => TraineeType::Citizen,
+            'employer_id' => null,
+            'job_title' => null,
+            'job_grade_id' => null,
+            'hire_date' => null,
+            'years_experience' => null,
+        ]);
     }
 
     public function inactive(): static

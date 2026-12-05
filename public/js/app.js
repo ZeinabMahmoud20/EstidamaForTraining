@@ -30,6 +30,49 @@
     if (msg && !window.confirm(msg)) e.preventDefault();
   });
 
+  // trainee type: show job data only when the trainee is an employee
+  var traineeTypeInputs = document.querySelectorAll('[data-trainee-type]');
+  if (traineeTypeInputs.length) {
+    var syncTraineeType = function () {
+      var selected = document.querySelector('[data-trainee-type]:checked');
+      var isEmployee = !!selected && selected.value === 'employee';
+      document.querySelectorAll('[data-trainee-job]').forEach(function (block) {
+        block.hidden = !isEmployee;
+        block.querySelectorAll('input, select, textarea').forEach(function (field) {
+          field.disabled = !isEmployee;
+        });
+      });
+    };
+    traineeTypeInputs.forEach(function (input) {
+      input.addEventListener('change', syncTraineeType);
+    });
+    syncTraineeType();
+  }
+
+  // national ID: 14 digits; gender is derived from the 13th digit (odd = male, even = female)
+  var nationalIdInput = document.querySelector('input[name="national_id"]');
+  var genderSelect = document.querySelector('select[name="gender"]');
+  if (nationalIdInput && genderSelect) {
+    var syncGenderFromNationalId = function () {
+      var value = nationalIdInput.value.replace(/\D/g, '').slice(0, 14);
+      if (nationalIdInput.value !== value) {
+        nationalIdInput.value = value;
+      }
+
+      if (value.length !== 14) {
+        genderSelect.disabled = false;
+        return;
+      }
+
+      var digit = parseInt(value.charAt(12), 10);
+      genderSelect.value = digit % 2 === 1 ? 'male' : 'female';
+      genderSelect.disabled = true;
+    };
+
+    nationalIdInput.addEventListener('input', syncGenderFromNationalId);
+    syncGenderFromNationalId();
+  }
+
   // repeatable form rows: [data-repeat-group] > [data-repeat] + <template data-repeat-template> + [data-repeat-add]
   document.querySelectorAll('[data-repeat-group]').forEach(function (group) {
     var list = group.querySelector('[data-repeat]');

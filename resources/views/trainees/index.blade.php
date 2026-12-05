@@ -16,6 +16,12 @@
             <x-form.input name="q" label="بحث" :value="request('q')"
                           placeholder="الاسم أو الرقم القومي أو الهاتف..." />
 
+            <x-form.select name="trainee_type" label="نوع المتدرب" :options="$traineeTypes"
+                           placeholder="كل الأنواع" :selected="request('trainee_type')" />
+
+            <x-form.select name="employer_id" label="جهة العمل" :options="$employers" placeholder="كل جهات العمل"
+                           :selected="request('employer_id')" />
+
             <x-form.select name="provider_id" label="جهة التدريب" :options="$providers" placeholder="كل الجهات"
                            :selected="request('provider_id')" />
 
@@ -68,6 +74,11 @@
                                     <div class="muted num" style="font-size:.8rem">
                                         {{ $trainee->national_id }}
                                     </div>
+                                    <div style="margin-block-start:4px">
+                                        <x-badge :tone="$trainee->isEmployee() ? 'brand' : 'neutral'">
+                                            {{ $trainee->trainee_type?->label() ?? '—' }}
+                                        </x-badge>
+                                    </div>
                                 </td>
                                 <td>
                                     <div class="num">{{ $trainee->phone ?: '—' }}</div>
@@ -75,7 +86,21 @@
                                 </td>
                                 <td>
                                     <div>{{ $trainee->educationLevel?->name ?? '—' }}</div>
-                                    <div class="muted" style="font-size:.8rem">{{ $trainee->job_title ?: 'بدون مسمى وظيفي' }}</div>
+                                    <div class="muted" style="font-size:.8rem">
+                                        @if ($trainee->isEmployee())
+                                            {{ $trainee->job_title ?: 'بدون مسمى وظيفي' }}
+                                            @if ($trainee->employer)
+                                                ·
+                                                @canany(['EMPLOYERS_MANAGE', 'TRAINEES_MANAGE', 'REPORTS_VIEW'])
+                                                    <a href="{{ route('employers.show', $trainee->employer) }}">{{ $trainee->employer->name }}</a>
+                                                @else
+                                                    {{ $trainee->employer->name }}
+                                                @endcanany
+                                            @endif
+                                        @else
+                                            مواطن
+                                        @endif
+                                    </div>
                                 </td>
                                 <td>
                                     @if ($primaryProvider)

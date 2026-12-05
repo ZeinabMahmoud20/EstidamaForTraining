@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Gender;
+use App\Enums\TraineeType;
 use App\Models\CourseSession;
 use App\Models\EducationLevel;
+use App\Models\Employer;
 use App\Models\Enrollment;
 use App\Models\Invoice;
 use App\Models\JobGrade;
@@ -19,11 +22,14 @@ class TraineeTest extends TestCase
 {
     use RefreshDatabase;
 
+    private Employer $employer;
+
     protected function setUp(): void
     {
         parent::setUp();
 
         $this->seed(RolePermissionSeeder::class);
+        $this->employer = Employer::factory()->create(['name' => 'شركة الاختبار']);
     }
 
     public function test_guests_are_redirected_from_trainees(): void
@@ -51,6 +57,29 @@ class TraineeTest extends TestCase
             $trainee->id,
             Trainee::query()->firstOrFail()->id
         );
+    }
+
+    public function test_create_page_renders_trainee_type_toggle(): void
+    {
+        $this->actingAs($this->actor())
+            ->get(route('trainees.create'))
+            ->assertOk()
+            ->assertSee('نوع المتدرب')
+            ->assertSee('بيانات الوظيفة')
+            ->assertSee('مواطن')
+            ->assertSee('شركة الاختبار');
+    }
+
+    public function test_employee_trainee_requires_an_employer(): void
+    {
+        $this->actingAs($this->actor())
+            ->post(route('trainees.store'), $this->validPayload([
+                'trainee_type' => 'employee',
+                'employer_id' => null,
+            ]))
+            ->assertSessionHasErrors(['employer_id']);
+
+        $this->assertDatabaseCount('trainees', 0);
     }
 
     public function test_trainees_can_be_listed_and_filtered(): void
@@ -104,6 +133,18 @@ class TraineeTest extends TestCase
             ->assertDontSee('متدرب متوقف');
     }
 
+    public function test_trainees_can_be_filtered_by_type(): void
+    {
+        Trainee::factory()->create(['full_name' => 'موظف مفلتر']);
+        Trainee::factory()->citizen()->create(['full_name' => 'مواطن مفلتر']);
+
+        $this->actingAs($this->actor())
+            ->get(route('trainees.index', ['trainee_type' => 'citizen']))
+            ->assertOk()
+            ->assertSee('مواطن مفلتر')
+            ->assertDontSee('موظف مفلتر');
+    }
+
     public function test_trainee_can_be_created_with_provider_affiliations(): void
     {
         $educationLevel = EducationLevel::create(['name' => 'ماجستير', 'rank_order' => 2]);
@@ -113,8 +154,11 @@ class TraineeTest extends TestCase
 
         $response = $this->actingAs($this->actor())->post(route('trainees.store'), $this->validPayload([
             'full_name' => 'متدرب جديد',
+            'trainee_type' => 'employee',
             'education_level_id' => $educationLevel->id,
+            'employer_id' => $this->employer->id,
             'job_grade_id' => $jobGrade->id,
+            'hire_date' => '2021-03-01',
             'providers' => [
                 [
                     'provider_id' => $firstProvider->id,
@@ -136,10 +180,13 @@ class TraineeTest extends TestCase
         $response->assertRedirect(route('trainees.show', $trainee));
         $this->assertDatabaseHas('trainees', [
             'id' => $trainee->id,
+            'trainee_type' => 'employee',
             'education_level_id' => $educationLevel->id,
+            'employer_id' => $this->employer->id,
             'job_grade_id' => $jobGrade->id,
             'is_active' => 1,
         ]);
+        $this->assertSame('2021-03-01', $trainee->hire_date?->format('Y-m-d'));
         $this->assertDatabaseHas('trainee_providers', [
             'trainee_id' => $trainee->id,
             'provider_id' => $firstProvider->id,
@@ -151,6 +198,31 @@ class TraineeTest extends TestCase
             'provider_id' => $secondProvider->id,
             'is_primary' => 0,
         ]);
+    }
+
+    public function test_citizen_trainee_does_not_keep_job_data(): void
+    {
+        $jobGrade = JobGrade::create(['name' => 'الدرجة الأولى', 'rank_order' => 1]);
+
+        $response = $this->actingAs($this->actor())->post(route('trainees.store'), $this->validPayload([
+            'full_name' => 'مواطن جديد',
+            'trainee_type' => 'citizen',
+            'employer_id' => $this->employer->id,
+            'job_title' => 'وظيفة يجب حذفها',
+            'job_grade_id' => $jobGrade->id,
+            'hire_date' => '2020-01-01',
+            'years_experience' => 10,
+        ]));
+
+        $trainee = Trainee::where('full_name', 'مواطن جديد')->firstOrFail();
+
+        $response->assertRedirect(route('trainees.show', $trainee));
+        $this->assertSame(TraineeType::Citizen, $trainee->trainee_type);
+        $this->assertNull($trainee->employer_id);
+        $this->assertNull($trainee->job_title);
+        $this->assertNull($trainee->job_grade_id);
+        $this->assertNull($trainee->hire_date);
+        $this->assertNull($trainee->years_experience);
     }
 
     public function test_trainee_creation_validates_required_unique_and_related_fields(): void
@@ -171,12 +243,49 @@ class TraineeTest extends TestCase
         $response->assertSessionHasErrors([
             'national_id',
             'full_name',
-            'gender',
             'providers.0.provider_id',
             'providers.1.provider_id',
             'providers',
         ]);
         $this->assertDatabaseCount('trainees', 1);
+    }
+
+    public function test_trainee_national_id_must_be_exactly_fourteen_digits(): void
+    {
+        $this->actingAs($this->actor())
+            ->post(route('trainees.store'), $this->validPayload([
+                'national_id' => '3010101123456',
+            ]))
+            ->assertSessionHasErrors(['national_id']);
+
+        $this->assertDatabaseCount('trainees', 0);
+    }
+
+    public function test_trainee_gender_is_derived_from_the_thirteenth_national_id_digit(): void
+    {
+        $this->actingAs($this->actor())
+            ->post(route('trainees.store'), $this->validPayload([
+                'national_id' => '30101011234577',
+                'gender' => 'female',
+            ]))
+            ->assertRedirect();
+
+        $this->assertSame(
+            Gender::Male,
+            Trainee::where('national_id', '30101011234577')->firstOrFail()->gender
+        );
+
+        $this->actingAs($this->actor())
+            ->post(route('trainees.store'), $this->validPayload([
+                'national_id' => '30101011234567',
+                'gender' => 'male',
+            ]))
+            ->assertRedirect();
+
+        $this->assertSame(
+            Gender::Female,
+            Trainee::where('national_id', '30101011234567')->firstOrFail()->gender
+        );
     }
 
     public function test_only_one_primary_provider_is_allowed_and_dates_must_be_ordered(): void
@@ -429,8 +538,9 @@ class TraineeTest extends TestCase
     private function validPayload(array $overrides = []): array
     {
         return array_merge([
-            'national_id' => '30101011234567',
+            'national_id' => '30101011234577',
             'full_name' => 'متدرب تجريبي',
+            'trainee_type' => 'employee',
             'gender' => 'male',
             'birth_date' => '1995-05-01',
             'phone' => '01000000000',
@@ -439,8 +549,10 @@ class TraineeTest extends TestCase
             'education_level_id' => null,
             'qualification' => 'بكالوريوس',
             'years_experience' => 2,
+            'employer_id' => $this->employer->id,
             'job_title' => 'محاسب',
             'job_grade_id' => null,
+            'hire_date' => '2020-01-01',
             'is_active' => 1,
             'providers' => [],
         ], $overrides);

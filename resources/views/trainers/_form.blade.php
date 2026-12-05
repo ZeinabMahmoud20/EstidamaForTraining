@@ -55,10 +55,12 @@
                                :selected="$editing ? $trainer->branch_id : null" />
 
                 <x-form.input name="national_id" label="الرقم القومي" :value="$editing ? $trainer->national_id : null"
-                              hint="اختياري، لكنه فريد إن تم إدخاله." />
+                              maxlength="14" minlength="14" inputmode="numeric" pattern="[0-9]{14}"
+                              hint="اختياري، لكنه فريد إن تم إدخاله. 14 رقمًا، ويُحدد النوع تلقائيًا من الخانة 13." />
 
                 <x-form.select name="gender" label="النوع" :options="$genders" placeholder="بدون تحديد"
-                               :selected="$editing ? $trainer->gender?->value : null" />
+                               :selected="$editing ? $trainer->gender?->value : null"
+                               hint="يُحدد تلقائيًا من الرقم القومي عند إدخاله." />
 
                 <x-form.input name="birth_date" type="date" label="تاريخ الميلاد"
                               :value="$editing ? $trainer->birth_date?->format('Y-m-d') : null" />

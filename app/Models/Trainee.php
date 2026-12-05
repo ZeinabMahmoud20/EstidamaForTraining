@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\Gender;
+use App\Enums\TraineeType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,15 +19,27 @@ class Trainee extends Model
     protected function casts(): array
     {
         return [
+            'trainee_type' => TraineeType::class,
             'gender' => Gender::class,
             'birth_date' => 'date',
+            'hire_date' => 'date',
             'is_active' => 'boolean',
         ];
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->trainee_type === TraineeType::Employee;
     }
 
     public function user(): HasOne
     {
         return $this->hasOne(User::class, 'trainee_id');
+    }
+
+    public function employer(): BelongsTo
+    {
+        return $this->belongsTo(Employer::class, 'employer_id');
     }
 
     public function educationLevel(): BelongsTo

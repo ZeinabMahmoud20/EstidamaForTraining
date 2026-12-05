@@ -4,7 +4,7 @@
 
 @section('content')
     <x-page-header :title="$trainee->full_name"
-                   :subtitle="($trainee->national_id ? 'رقم قومي: '.$trainee->national_id : 'بدون رقم قومي').($trainee->job_title ? ' · '.$trainee->job_title : '')">
+                   :subtitle="($trainee->national_id ? 'رقم قومي: '.$trainee->national_id : 'بدون رقم قومي').($trainee->isEmployee() && $trainee->job_title ? ' · '.$trainee->job_title : '')">
         <a class="btn btn-ghost" href="{{ route('trainees.index') }}">
             <i class="fa-solid fa-arrow-right"></i> رجوع للمتدربين
         </a>
@@ -42,6 +42,14 @@
                     </dd>
                 </div>
                 <div><dt>الرقم القومي</dt><dd class="num">{{ $trainee->national_id ?: '—' }}</dd></div>
+                <div>
+                    <dt>نوع المتدرب</dt>
+                    <dd>
+                        <x-badge :tone="$trainee->isEmployee() ? 'brand' : 'neutral'">
+                            {{ $trainee->trainee_type?->label() ?? '—' }}
+                        </x-badge>
+                    </dd>
+                </div>
                 <div><dt>النوع</dt><dd>{{ $trainee->gender?->label() ?? '—' }}</dd></div>
                 <div><dt>تاريخ الميلاد</dt><dd class="num">{{ $trainee->birth_date?->format('Y-m-d') ?? '—' }}</dd></div>
                 <div><dt>الهاتف</dt><dd class="num">{{ $trainee->phone ?: '—' }}</dd></div>
@@ -50,13 +58,32 @@
             </dl>
         </x-card>
 
-        <x-card title="المؤهل والعمل">
+        <x-card :title="$trainee->isEmployee() ? 'المؤهل والعمل' : 'المؤهل الدراسي'">
             <dl class="details">
                 <div><dt>المستوى التعليمي</dt><dd>{{ $trainee->educationLevel?->name ?? '—' }}</dd></div>
                 <div><dt>المؤهل</dt><dd>{{ $trainee->qualification ?: '—' }}</dd></div>
-                <div><dt>سنوات الخبرة</dt><dd class="num">{{ $trainee->years_experience !== null ? $trainee->years_experience.' سنة' : '—' }}</dd></div>
-                <div><dt>المسمى الوظيفي</dt><dd>{{ $trainee->job_title ?: '—' }}</dd></div>
-                <div><dt>الدرجة الوظيفية</dt><dd>{{ $trainee->jobGrade?->name ?? '—' }}</dd></div>
+
+                @if ($trainee->isEmployee())
+                    <div>
+                        <dt>جهة العمل</dt>
+                        <dd>
+                            @if ($trainee->employer)
+                                @canany(['EMPLOYERS_MANAGE', 'TRAINEES_MANAGE', 'REPORTS_VIEW'])
+                                    <a href="{{ route('employers.show', $trainee->employer) }}">{{ $trainee->employer->name }}</a>
+                                @else
+                                    {{ $trainee->employer->name }}
+                                @endcanany
+                            @else
+                                —
+                            @endif
+                        </dd>
+                    </div>
+                    <div><dt>المسمى الوظيفي</dt><dd>{{ $trainee->job_title ?: '—' }}</dd></div>
+                    <div><dt>الدرجة الوظيفية</dt><dd>{{ $trainee->jobGrade?->name ?? '—' }}</dd></div>
+                    <div><dt>تاريخ التعيين</dt><dd class="num">{{ $trainee->hire_date?->format('Y-m-d') ?? '—' }}</dd></div>
+                    <div><dt>سنوات الخبرة</dt><dd class="num">{{ $trainee->years_experience !== null ? $trainee->years_experience.' سنة' : '—' }}</dd></div>
+                @endif
+
                 <div><dt>تاريخ الإضافة</dt><dd class="num">{{ $trainee->created_at?->format('Y-m-d') ?? '—' }}</dd></div>
             </dl>
 

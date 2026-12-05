@@ -1,5 +1,8 @@
 @php
     $editing = isset($trainee) && $trainee && $trainee->exists;
+    $employeeType = \App\Enums\TraineeType::Employee->value;
+    $currentType = old('trainee_type', $editing ? ($trainee->trainee_type?->value ?? \App\Enums\TraineeType::Citizen->value) : \App\Enums\TraineeType::Citizen->value);
+    $isEmployee = $currentType === $employeeType;
 
     $providerRows = old('providers');
     if ($providerRows === null) {
@@ -27,15 +30,35 @@
     <div class="grid">
         <x-card title="البيانات الأساسية">
             <div class="form-grid">
+                <div class="field full">
+                    <label>نوع المتدرب <span class="req">*</span></label>
+                    <div class="segmented" role="radiogroup" aria-label="نوع المتدرب">
+                        @foreach ($traineeTypes as $value => $label)
+                            <label class="segmented__option">
+                                <input type="radio" name="trainee_type" value="{{ $value }}"
+                                       data-trainee-type @checked($currentType === (string) $value)>
+                                <span>
+                                    <i class="fa-solid {{ $value === $employeeType ? 'fa-user-tie' : 'fa-user' }}"></i>
+                                    {{ $label }}
+                                </span>
+                            </label>
+                        @endforeach
+                    </div>
+                    <div class="hint">عند اختيار «موظف» تظهر بيانات الوظيفة أدناه.</div>
+                    @error('trainee_type')<div class="error">{{ $message }}</div>@enderror
+                </div>
+
                 <x-form.input name="national_id" label="الرقم القومي"
                               :value="$editing ? $trainee->national_id : null" required
-                              hint="مطلوب وفريد لكل متدرب." />
+                              maxlength="14" minlength="14" inputmode="numeric" pattern="[0-9]{14}"
+                              hint="14 رقمًا. يُحدد النوع تلقائيًا من الخانة 13: فردي = ذكر، زوجي = أنثى." />
 
                 <x-form.input name="full_name" label="اسم المتدرب"
                               :value="$editing ? $trainee->full_name : null" required />
 
                 <x-form.select name="gender" label="النوع" :options="$genders" placeholder="بدون تحديد"
-                               :selected="$editing ? $trainee->gender?->value : null" />
+                               :selected="$editing ? $trainee->gender?->value : null"
+                               hint="يُحدد تلقائيًا من الرقم القومي." />
 
                 <x-form.input name="birth_date" type="date" label="تاريخ الميلاد"
                               :value="$editing ? $trainee->birth_date?->format('Y-m-d') : null" />
@@ -54,7 +77,7 @@
             </div>
         </x-card>
 
-        <x-card title="المؤهل والعمل">
+        <x-card title="المؤهل الدراسي">
             <div class="form-grid">
                 <x-form.select name="education_level_id" label="المستوى التعليمي" :options="$educationLevels"
                                placeholder="بدون تحديد"
@@ -62,16 +85,37 @@
 
                 <x-form.input name="qualification" label="المؤهل"
                               :value="$editing ? $trainee->qualification : null" />
+            </div>
+        </x-card>
 
-                <x-form.input name="years_experience" type="number" min="0" max="80" label="سنوات الخبرة"
-                              :value="$editing ? $trainee->years_experience : null" />
+        <x-card title="بيانات الوظيفة" data-trainee-job :hidden="! $isEmployee">
+            <p class="muted" style="margin-block-start:0">
+                تظهر بيانات الوظيفة عند اختيار نوع المتدرب «موظف».
+            </p>
+
+            <div class="form-grid">
+                <x-form.select name="employer_id" label="جهة العمل" :options="$employers"
+                               placeholder="اختر جهة العمل"
+                               :selected="$editing ? $trainee->employer_id : null"
+                               :disabled="! $isEmployee" required
+                               hint="تُدار جهات العمل من شاشة «جهات العمل»." />
 
                 <x-form.input name="job_title" label="المسمى الوظيفي"
-                              :value="$editing ? $trainee->job_title : null" />
+                              :value="$editing ? $trainee->job_title : null"
+                              :disabled="! $isEmployee" />
 
                 <x-form.select name="job_grade_id" label="الدرجة الوظيفية" :options="$jobGrades"
                                placeholder="بدون تحديد"
-                               :selected="$editing ? $trainee->job_grade_id : null" />
+                               :selected="$editing ? $trainee->job_grade_id : null"
+                               :disabled="! $isEmployee" />
+
+                <x-form.input name="hire_date" type="date" label="تاريخ التعيين"
+                              :value="$editing ? $trainee->hire_date?->format('Y-m-d') : null"
+                              :disabled="! $isEmployee" />
+
+                <x-form.input name="years_experience" type="number" min="0" max="80" label="سنوات الخبرة"
+                              :value="$editing ? $trainee->years_experience : null"
+                              :disabled="! $isEmployee" />
             </div>
         </x-card>
 

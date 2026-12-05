@@ -23,13 +23,16 @@ class TrainerFactory extends Factory
             'نورهان طارق فؤاد',
         ];
 
+        $nationalId = fake()->unique()->numerify('2#############');
+        $gender = Gender::fromNationalId($nationalId) ?? Gender::Male;
+
         return [
             'trainer_type' => TrainerType::Internal,
             'provider_id' => null,
             'branch_id' => null,
-            'national_id' => fake()->unique()->numerify('2#############'),
+            'national_id' => $nationalId,
             'full_name' => fake()->randomElement($names),
-            'gender' => fake()->randomElement(Gender::cases()),
+            'gender' => $gender,
             'birth_date' => fake()->dateTimeBetween('-55 years', '-25 years')->format('Y-m-d'),
             'phone' => fake()->numerify('01#########'),
             'email' => fake()->unique()->safeEmail(),

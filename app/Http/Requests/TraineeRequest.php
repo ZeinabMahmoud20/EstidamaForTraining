@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use App\Enums\Gender;
+use App\Enums\TraineeType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
@@ -25,10 +26,11 @@ abstract class TraineeRequest extends FormRequest
 
         return [
             'national_id' => [
-                'required', 'string', 'max:20',
+                'required', 'digits:14',
                 Rule::unique('trainees', 'national_id')->ignore($traineeId),
             ],
             'full_name' => ['required', 'string', 'max:200'],
+            'trainee_type' => ['required', Rule::enum(TraineeType::class)],
             'gender' => ['nullable', Rule::enum(Gender::class)],
             'birth_date' => ['nullable', 'date', 'before_or_equal:today'],
             'phone' => ['nullable', 'string', 'max:30'],
@@ -37,8 +39,10 @@ abstract class TraineeRequest extends FormRequest
             'education_level_id' => ['nullable', 'integer', 'exists:education_levels,id'],
             'qualification' => ['nullable', 'string', 'max:200'],
             'years_experience' => ['nullable', 'integer', 'min:0', 'max:80'],
+            'employer_id' => ['nullable', 'integer', 'exists:employers,id', 'required_if:trainee_type,employee'],
             'job_title' => ['nullable', 'string', 'max:150'],
             'job_grade_id' => ['nullable', 'integer', 'exists:job_grades,id'],
+            'hire_date' => ['nullable', 'date', 'before_or_equal:today'],
             'is_active' => ['required', 'boolean'],
 
             'providers' => ['nullable', 'array', 'max:20'],
@@ -57,7 +61,19 @@ abstract class TraineeRequest extends FormRequest
             ->filter(fn ($value) => filled($value))
             ->isNotEmpty();
 
+        $traineeType = $this->input('trainee_type');
+        $traineeType = is_string($traineeType) && $traineeType !== ''
+            ? $traineeType
+            : ($this->route('trainee')?->trainee_type?->value ?? TraineeType::Citizen->value);
+
+        $nationalId = trim((string) $this->input('national_id'));
+        $nationalId = $nationalId === '' ? null : $nationalId;
+        $gender = Gender::fromNationalId($nationalId);
+
         $this->merge([
+            'national_id' => $nationalId,
+            'gender' => $gender?->value ?? $this->input('gender'),
+            'trainee_type' => $traineeType,
             'is_active' => $this->has('is_active') ? $this->boolean('is_active') : true,
             'providers' => collect((array) $this->input('providers', []))
                 ->filter(fn ($row) => is_array($row) && $hasValue($row))
@@ -75,6 +91,16 @@ abstract class TraineeRequest extends FormRequest
                 ->values()
                 ->all(),
         ]);
+
+        if ($traineeType === TraineeType::Citizen->value) {
+            $this->merge([
+                'employer_id' => null,
+                'job_title' => null,
+                'job_grade_id' => null,
+                'hire_date' => null,
+                'years_experience' => null,
+            ]);
+        }
     }
 
     public function withValidator(Validator $validator): void
@@ -110,6 +136,8 @@ abstract class TraineeRequest extends FormRequest
     {
         return [
             'required' => 'حقل :attribute مطلوب.',
+            'required_if' => 'حقل :attribute مطلوب عند اختيار نوع المتدرب «موظف».',
+            'digits' => 'حقل :attribute يجب أن يكون :digits رقمًا.',
             'string' => 'حقل :attribute يجب أن يكون نصًا.',
             'max.string' => 'حقل :attribute يجب ألا يتجاوز :max حرفًا.',
             'integer' => 'حقل :attribute يجب أن يكون عددًا صحيحًا.',
@@ -132,6 +160,7 @@ abstract class TraineeRequest extends FormRequest
         return [
             'national_id' => 'الرقم القومي',
             'full_name' => 'اسم المتدرب',
+            'trainee_type' => 'نوع المتدرب',
             'gender' => 'النوع',
             'birth_date' => 'تاريخ الميلاد',
             'phone' => 'الهاتف',
@@ -140,8 +169,10 @@ abstract class TraineeRequest extends FormRequest
             'education_level_id' => 'المستوى التعليمي',
             'qualification' => 'المؤهل',
             'years_experience' => 'سنوات الخبرة',
+            'employer_id' => 'جهة العمل',
             'job_title' => 'المسمى الوظيفي',
             'job_grade_id' => 'الدرجة الوظيفية',
+            'hire_date' => 'تاريخ التعيين',
             'is_active' => 'حالة المتدرب',
             'providers' => 'جهات التدريب',
             'providers.*.provider_id' => 'جهة التدريب',

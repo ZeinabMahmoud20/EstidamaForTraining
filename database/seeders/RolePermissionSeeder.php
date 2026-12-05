@@ -18,7 +18,7 @@ class RolePermissionSeeder extends Seeder
         // trainers & providers
         'TRAINERS_MANAGE', 'TRAINER_APPROVE_COURSE', 'PROVIDERS_MANAGE',
         // trainees
-        'TRAINEES_MANAGE', 'WARNINGS_MANAGE',
+        'TRAINEES_MANAGE', 'WARNINGS_MANAGE', 'EMPLOYERS_MANAGE',
         // halls
         'HALLS_MANAGE', 'CHANGE_HALL', 'HALL_BLOCK',
         // nomination & enrollment
@@ -50,12 +50,12 @@ class RolePermissionSeeder extends Seeder
             'center_manager' => array_values(array_diff($all, ['ROLES_MANAGE'])),
             'training_coordinator' => [
                 'COURSES_VIEW', 'COURSES_MANAGE', 'SESSIONS_MANAGE', 'SESSIONS_PUBLISH', 'KITS_MANAGE',
-                'TRAINERS_MANAGE', 'TRAINER_APPROVE_COURSE', 'PROVIDERS_MANAGE', 'CHANGE_HALL',
+                'TRAINERS_MANAGE', 'TRAINER_APPROVE_COURSE', 'PROVIDERS_MANAGE', 'EMPLOYERS_MANAGE', 'CHANGE_HALL',
                 'ATTENDANCE_RECORD', 'QUESTION_BANK_MANAGE', 'EXAMS_MANAGE', 'EXAMS_GRADE',
                 'EVALUATION_REPORTS_VIEW', 'CERTIFICATES_VIEW', 'ISSUE_CERTIFICATE', 'REPORTS_VIEW',
             ],
             'admissions_officer' => [
-                'COURSES_VIEW', 'TRAINEES_MANAGE', 'WARNINGS_MANAGE', 'NOMINATE_TRAINEE', 'REVIEW_NOMINATION',
+                'COURSES_VIEW', 'TRAINEES_MANAGE', 'WARNINGS_MANAGE', 'EMPLOYERS_MANAGE', 'NOMINATE_TRAINEE', 'REVIEW_NOMINATION',
                 'APPROVE_NOMINATION', 'ENROLLMENTS_MANAGE', 'ATTENDANCE_EXCUSE_REVIEW', 'CERTIFICATES_VIEW',
             ],
             'hall_manager' => ['COURSES_VIEW', 'HALLS_MANAGE', 'CHANGE_HALL', 'HALL_BLOCK'],

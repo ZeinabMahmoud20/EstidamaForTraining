@@ -3,11 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Gender;
+use App\Enums\TraineeType;
 use App\Enums\WarningType;
 use App\Http\Requests\StoreTraineeRequest;
 use App\Http\Requests\UpdateTraineeRequest;
 use App\Models\CourseSession;
 use App\Models\EducationLevel;
+use App\Models\Employer;
 use App\Models\JobGrade;
 use App\Models\Trainee;
 use App\Models\TrainingProvider;
@@ -27,6 +29,7 @@ class TraineeController extends Controller
         $trainees = Trainee::query()
             ->with([
                 'educationLevel:id,name',
+                'employer:id,name',
                 'jobGrade:id,name',
                 'traineeProviders.provider:id,name,is_active',
             ])
@@ -43,6 +46,8 @@ class TraineeController extends Controller
                 'traineeProviders',
                 fn ($providerQuery) => $providerQuery->where('provider_id', $request->input('provider_id'))
             ))
+            ->when($request->filled('trainee_type'), fn ($q) => $q->where('trainee_type', $request->input('trainee_type')))
+            ->when($request->filled('employer_id'), fn ($q) => $q->where('employer_id', $request->input('employer_id')))
             ->when($request->filled('education_level_id'), fn ($q) => $q->where('education_level_id', $request->input('education_level_id')))
             ->when($request->filled('job_grade_id'), fn ($q) => $q->where('job_grade_id', $request->input('job_grade_id')))
             ->when($request->filled('is_active'), fn ($q) => $q->where('is_active', $request->boolean('is_active')))
@@ -53,8 +58,10 @@ class TraineeController extends Controller
         return view('trainees.index', [
             'trainees' => $trainees,
             'providers' => TrainingProvider::orderBy('name')->pluck('name', 'id'),
+            'employers' => Employer::orderBy('name')->pluck('name', 'id'),
             'educationLevels' => EducationLevel::orderBy('rank_order')->orderBy('name')->pluck('name', 'id'),
             'jobGrades' => JobGrade::orderBy('rank_order')->orderBy('name')->pluck('name', 'id'),
+            'traineeTypes' => TraineeType::options(),
         ]);
     }
 
@@ -76,6 +83,7 @@ class TraineeController extends Controller
     {
         $trainee->load([
             'educationLevel',
+            'employer',
             'jobGrade',
             'user',
             'traineeProviders' => fn ($query) => $query->orderByDesc('is_primary')->orderBy('id'),
@@ -113,7 +121,7 @@ class TraineeController extends Controller
 
         return view('trainees.edit', [
             'trainee' => $trainee,
-            ...$this->formData(),
+            ...$this->formData($trainee),
         ]);
     }
 
@@ -146,13 +154,19 @@ class TraineeController extends Controller
      *
      * @return array<string, mixed>
      */
-    private function formData(): array
+    private function formData(?Trainee $trainee = null): array
     {
         return [
             'providers' => TrainingProvider::orderBy('name')->pluck('name', 'id'),
+            'employers' => Employer::query()
+                ->where('is_active', true)
+                ->when($trainee?->employer_id, fn ($q, $id) => $q->orWhere('id', $id))
+                ->orderBy('name')
+                ->pluck('name', 'id'),
             'educationLevels' => EducationLevel::orderBy('rank_order')->orderBy('name')->pluck('name', 'id'),
             'jobGrades' => JobGrade::orderBy('rank_order')->orderBy('name')->pluck('name', 'id'),
             'genders' => Gender::options(),
+            'traineeTypes' => TraineeType::options(),
         ];
     }
 }

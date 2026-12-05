@@ -15,6 +15,21 @@ enum Gender: string
         };
     }
 
+    /**
+     * Egyptian national IDs are 14 digits; the 13th digit (second to last)
+     * determines gender: odd = male, even = female.
+     */
+    public static function fromNationalId(?string $nationalId): ?self
+    {
+        $nationalId = trim((string) $nationalId);
+
+        if (! preg_match('/^[0-9]{14}$/', $nationalId)) {
+            return null;
+        }
+
+        return ((int) $nationalId[12]) % 2 === 1 ? self::Male : self::Female;
+    }
+
     /** @return array<string, string> */
     public static function options(): array
     {

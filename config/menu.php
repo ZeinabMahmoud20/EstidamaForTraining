@@ -29,6 +29,7 @@ return [
         ]],
         ['title' => 'المتدربون', 'items' => [
             ['label' => 'المتدربون', 'icon' => 'fa-users', 'route' => 'trainees.index', 'can' => ['TRAINEES_MANAGE', 'WARNINGS_MANAGE']],
+            ['label' => 'جهات العمل', 'icon' => 'fa-building', 'route' => 'employers.index', 'can' => ['EMPLOYERS_MANAGE', 'TRAINEES_MANAGE', 'REPORTS_VIEW']],
             ['label' => 'الترشيحات', 'icon' => 'fa-user-check', 'route' => 'nominations.index', 'can' => ['REVIEW_NOMINATION', 'NOMINATE_TRAINEE']],
             ['label' => 'التسجيلات', 'icon' => 'fa-clipboard-list', 'route' => 'enrollments.index', 'can' => ['ENROLLMENTS_MANAGE']],
         ]],

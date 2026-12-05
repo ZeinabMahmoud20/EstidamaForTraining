@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Gender;
 use App\Models\Course;
 use App\Models\CourseCategory;
 use App\Models\Trainer;
@@ -115,6 +116,21 @@ class TrainerTest extends TestCase
 
         $response->assertSessionHasErrors(['full_name', 'national_id', 'trainer_type']);
         $this->assertDatabaseCount('trainers', 1);
+    }
+
+    public function test_trainer_gender_is_derived_from_the_thirteenth_national_id_digit(): void
+    {
+        $this->actingAs($this->actor())
+            ->post(route('trainers.store'), $this->validPayload([
+                'national_id' => '30101011234577',
+                'gender' => 'female',
+            ]))
+            ->assertRedirect();
+
+        $this->assertSame(
+            Gender::Male,
+            Trainer::where('national_id', '30101011234577')->firstOrFail()->gender
+        );
     }
 
     public function test_trainer_can_be_updated_and_nested_rows_are_synced(): void
