@@ -14,5 +14,10 @@ class DatabaseSeeder extends Seeder
             EvaluationFormSeeder::class,
             DemoUsersSeeder::class,
         ]);
+
+        // Data for the dashboard density map (Kafr El-Sheikh governorate only in local).
+        if (app()->environment('local')) {
+            $this->call(KafrElSheikhDemoDataSeeder::class);
+        }
     }
 }

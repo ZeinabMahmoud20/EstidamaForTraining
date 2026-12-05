@@ -192,6 +192,34 @@ img{max-width:100%}
 .repeat-row--session-trainer{grid-template-columns:minmax(0,2fr) minmax(150px,.8fr) auto}
 .repeat-row--trainee-provider{grid-template-columns:minmax(0,1.8fr) minmax(0,1.2fr) minmax(120px,.8fr) minmax(120px,.8fr) minmax(140px,.8fr) auto}
 .repeat-row .full{grid-column:1/-1}
+
+/* ---------- dashboard density map ---------- */
+.density-map-card{margin-block-end:22px}
+.density-map__toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:12px 18px;border-block-end:1px solid var(--line);background:var(--white-soft)}
+.density-map__summary{display:flex;flex-wrap:wrap;gap:8px 20px;color:var(--text-soft);font-size:.9rem}
+.density-map__summary strong{font-family:var(--ff-en);font-size:1.05rem;color:var(--charcoal)}
+.density-map__legend{display:flex;flex-wrap:wrap;gap:8px 16px;margin:0;padding:0;list-style:none;font-size:.82rem;color:var(--text-soft)}
+.density-map__legend li{display:inline-flex;align-items:center;gap:6px}
+.density-dot{display:inline-block;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.density-dot--low{background:var(--brand)}
+.density-dot--mid{background:var(--accent-gold)}
+.density-dot--high{background:var(--accent)}
+.density-map__body{position:relative}
+.density-map__canvas{height:clamp(320px,55vh,520px);width:100%;background:var(--brand-soft)}
+.density-map__state{position:absolute;inset:0;z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px;text-align:center;color:var(--text-soft);background:var(--white-soft)}
+.density-map__state i{font-size:1.8rem;color:var(--brand)}
+.density-map__state p{margin:0;max-width:52ch}
+.density-map__state .btn{margin-block-start:6px}
+.density-popup{min-width:180px;direction:rtl;text-align:right;font-family:var(--ff-body);color:var(--text)}
+.density-popup strong{display:block;font-family:var(--ff-ar);color:var(--charcoal);font-size:1rem;margin-block-end:2px}
+.density-popup__address{font-size:.78rem;margin-block-end:6px}
+.density-popup__count{font-size:.88rem;margin-block-end:6px}
+.density-popup__count .num{font-weight:700;color:var(--brand-deep)}
+.density-popup a{font-size:.85rem;font-weight:700}
+.leaflet-container{font-family:var(--ff-body)}
+.leaflet-popup-content{margin:12px 14px;direction:rtl;text-align:right}
+.leaflet-popup-content-wrapper{border-radius:var(--r-lg)}
+@media (max-width:640px){.density-map__canvas{height:360px}}
 @media (max-width:1200px){.repeat-row--session-day{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1024px){.filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:900px){.repeat-row--module,.repeat-row--criteria,.repeat-row--cert,.repeat-row--exp,.repeat-row--hall-equipment,.repeat-row--session-day,.repeat-row--session-trainer,.repeat-row--trainee-provider{grid-template-columns:repeat(2,minmax(0,1fr))}}

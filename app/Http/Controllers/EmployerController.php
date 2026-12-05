@@ -105,8 +105,8 @@ class EmployerController extends Controller
     }
 
     /**
-     * Data source for the future statistics map: every employer with coordinates
-     * and its number of employee trainees.
+     * Data source for the dashboard density map: employers (training centres)
+     * that have employee trainees and known coordinates, with their counts.
      */
     public function mapData(): JsonResponse
     {
@@ -114,11 +114,14 @@ class EmployerController extends Controller
             ->withCount('employees')
             ->whereNotNull('latitude')
             ->whereNotNull('longitude')
+            ->has('employees')
+            ->orderByDesc('employees_count')
             ->orderBy('name')
-            ->get(['id', 'name', 'latitude', 'longitude'])
+            ->get(['id', 'name', 'address', 'latitude', 'longitude'])
             ->map(fn (Employer $employer) => [
                 'id' => $employer->id,
                 'name' => $employer->name,
+                'address' => $employer->address,
                 'latitude' => $employer->latitude,
                 'longitude' => $employer->longitude,
                 'employees_count' => $employer->employees_count,

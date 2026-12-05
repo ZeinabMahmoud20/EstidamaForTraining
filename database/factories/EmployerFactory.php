@@ -16,8 +16,9 @@ class EmployerFactory extends Factory
             'name' => fake()->unique()->company(),
             'phone' => fake()->numerify('01#########'),
             'address' => fake()->city().' - '.fake()->streetName(),
-            'latitude' => fake()->latitude(22, 31.7),
-            'longitude' => fake()->longitude(25, 36),
+            // Demo employers stay inside Kafr El-Sheikh governorate.
+            'latitude' => fake()->latitude(31.0, 31.6),
+            'longitude' => fake()->longitude(30.45, 31.25),
             'is_active' => true,
         ];
     }

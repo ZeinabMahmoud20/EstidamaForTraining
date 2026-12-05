@@ -160,6 +160,11 @@ class EmployerTest extends TestCase
             'latitude' => null,
             'longitude' => null,
         ]);
+        Employer::factory()->create([
+            'name' => 'جهة بدون متدربين',
+            'latitude' => 31.2001,
+            'longitude' => 29.9187,
+        ]);
 
         Trainee::factory()->count(3)->create(['employer_id' => $mapped->id]);
         Trainee::factory()->citizen()->create(['employer_id' => null]);
