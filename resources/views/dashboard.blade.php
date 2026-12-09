@@ -5,6 +5,48 @@
 @section('content')
     <x-page-header :title="'مرحبًا، ' . ($user->full_name ?: $user->username)" subtitle="نظرة سريعة على نشاط المركز" />
 
+    @if ($beneficiaries)
+        <x-card title="إجمالي المستفيدين" class="beneficiaries-card">
+            <x-slot name="actions">
+                <span class="muted">
+                    إجمالي <span class="num">{{ number_format($beneficiaries['total']) }}</span> مستفيد
+                </span>
+            </x-slot>
+
+            <div class="beneficiary-breakdown">
+                <article class="beneficiary-breakdown__item beneficiary-breakdown__item--employee">
+                    <span class="beneficiary-breakdown__icon" aria-hidden="true">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </span>
+                    <div class="beneficiary-breakdown__content">
+                        <span class="beneficiary-breakdown__label">التدريب الاداري</span>
+                        <span class="beneficiary-breakdown__count"> عدد المستفيدين = 
+                            <span class="num">{{ number_format($beneficiaries['employees']) }}</span> موظف
+                        </span>
+                        <span class="beneficiary-breakdown__programs">
+                            عدد البرامج  <strong class="num">{{ number_format($beneficiaries['employeePrograms']) }}</strong> برنامج تدريبي
+                        </span>
+                    </div>
+                </article>
+
+                <article class="beneficiary-breakdown__item beneficiary-breakdown__item--citizen">
+                    <span class="beneficiary-breakdown__icon" aria-hidden="true">
+                        <i class="fa-solid fa-id-card"></i>
+                    </span>
+                    <div class="beneficiary-breakdown__content">
+                        <span class="beneficiary-breakdown__label">المواطنون</span>
+                        <span class="beneficiary-breakdown__count"> عدد المستفيدين =
+                            <span class="num">{{ number_format($beneficiaries['citizens']) }}</span> مواطن
+                        </span>
+                        <span class="beneficiary-breakdown__programs">
+                            عدد البرامج  <strong class="num">{{ number_format($beneficiaries['citizenPrograms']) }}</strong> برنامج تدريبي
+                        </span>
+                    </div>
+                </article>
+            </div>
+        </x-card>
+    @endif
+
     @if (count($stats))
         @php($palette = ['brand', 'accent', 'sky', 'gold', 'deep'])
         <div class="grid dashboard-stats">

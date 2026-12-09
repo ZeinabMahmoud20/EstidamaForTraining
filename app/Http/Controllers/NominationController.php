@@ -12,6 +12,7 @@ use App\Models\CourseSession;
 use App\Models\Nomination;
 use App\Models\Trainee;
 use App\Models\TrainingProvider;
+use App\Models\User;
 use App\Services\NominationEligibilityService;
 use App\Services\NominationService;
 use Illuminate\Http\RedirectResponse;
@@ -53,6 +54,11 @@ class NominationController extends Controller
             ...$this->formData(),
             'statuses' => NominationStatus::options(),
             'sources' => NominationSource::options(),
+            'transitionOptions' => $nominations->getCollection()
+                ->mapWithKeys(fn (Nomination $nomination) => [
+                    $nomination->id => $this->allowedNextStatuses($nomination, $request->user()),
+                ])
+                ->all(),
         ]);
     }
 
@@ -93,22 +99,10 @@ class NominationController extends Controller
         $assessment = $this->eligibility->evaluate($nomination->session, $nomination->trainee);
         $user = request()->user();
 
-        $nextStatuses = collect($nomination->status->nextStatuses())
-            ->filter(fn (NominationStatus $status) => match ($status) {
-                NominationStatus::UnderReview => $user?->can('REVIEW_NOMINATION'),
-                NominationStatus::Approved,
-                NominationStatus::Rejected,
-                NominationStatus::Waitlisted => $user?->can('APPROVE_NOMINATION'),
-                NominationStatus::Withdrawn => $user?->can('REVIEW_NOMINATION') || $user?->can('APPROVE_NOMINATION'),
-                default => false,
-            })
-            ->mapWithKeys(fn (NominationStatus $status) => [$status->value => $status->label()])
-            ->all();
-
         return view('nominations.show', [
             'nomination' => $nomination,
             'assessment' => $assessment,
-            'nextStatuses' => $nextStatuses,
+            'nextStatuses' => $this->allowedNextStatuses($nomination, $user),
             'canOverride' => (bool) $user?->can('OVERRIDE_CRITERIA'),
         ]);
     }
@@ -159,6 +153,26 @@ class NominationController extends Controller
         return redirect()
             ->route('nominations.index')
             ->with('success', 'تم حذف الترشيح بنجاح.');
+    }
+
+    /**
+     * Statuses this user may move the nomination to, keyed by value => label.
+     *
+     * @return array<string, string>
+     */
+    private function allowedNextStatuses(Nomination $nomination, ?User $user): array
+    {
+        return collect($nomination->status->nextStatuses())
+            ->filter(fn (NominationStatus $status) => match ($status) {
+                NominationStatus::UnderReview => $user?->can('REVIEW_NOMINATION'),
+                NominationStatus::Approved,
+                NominationStatus::Rejected,
+                NominationStatus::Waitlisted => $user?->can('APPROVE_NOMINATION'),
+                NominationStatus::Withdrawn => $user?->can('REVIEW_NOMINATION') || $user?->can('APPROVE_NOMINATION'),
+                default => false,
+            })
+            ->mapWithKeys(fn (NominationStatus $status) => [$status->value => $status->label()])
+            ->all();
     }
 
     /**

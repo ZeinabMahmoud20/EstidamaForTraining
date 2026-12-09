@@ -33,9 +33,9 @@ class EmployerController extends Controller
                     ->orWhere('phone', 'like', $like));
             })
             ->when($request->filled('is_active'), fn ($q) => $q->where('is_active', $request->boolean('is_active')))
-            ->when($sort === 'employees_desc', fn ($q) => $q->orderByDesc('employees_count'))
-            ->when($sort === 'employees_asc', fn ($q) => $q->orderBy('employees_count'))
-            ->when(! in_array($sort, ['employees_desc', 'employees_asc'], true), fn ($q) => $q->orderBy('name'))
+            ->when($sort === 'employees_asc', fn ($q) => $q->orderBy('employees_count')->orderBy('name'))
+            ->when($sort === 'name', fn ($q) => $q->orderBy('name'))
+            ->when(! in_array($sort, ['employees_asc', 'name'], true), fn ($q) => $q->orderByDesc('employees_count')->orderBy('name'))
             ->paginate(15)
             ->withQueryString();
 

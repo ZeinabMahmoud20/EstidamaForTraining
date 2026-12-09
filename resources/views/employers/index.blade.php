@@ -33,9 +33,10 @@
             </div>
 
             <x-form.select name="sort" label="ترتيب حسب" :options="[
-                'employees_desc' => 'الأكثر موظفين',
-                'employees_asc' => 'الأقل موظفين',
-            ]" placeholder="الاسم (أبجدي)" :selected="request('sort')" />
+                'employees_desc' => 'الأكثر متدربين',
+                'employees_asc' => 'الأقل متدربين',
+                'name' => 'الاسم (أبجدي)',
+            ]" :placeholder="false" :selected="request('sort', 'employees_desc')" />
 
             <div class="actions full">
                 <button class="btn" type="submit"><i class="fa-solid fa-magnifying-glass"></i> تطبيق</button>

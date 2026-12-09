@@ -80,6 +80,7 @@
                                     @endif
                                 </td>
                                 <td class="actions-cell">
+                                    @php($nextStatuses = $transitionOptions[$nomination->id] ?? [])
                                     <div class="actions" style="justify-content:flex-end">
                                         <a class="btn btn-ghost btn-sm" href="{{ route('nominations.show', $nomination) }}">تفاصيل</a>
                                         @can('NOMINATE_TRAINEE')
@@ -87,6 +88,26 @@
                                                 <a class="btn btn-outline btn-sm" href="{{ route('nominations.edit', $nomination) }}">تعديل</a>
                                             @endif
                                         @endcan
+                                        @if (! empty($nextStatuses))
+                                            <form method="POST" action="{{ route('nominations.transition', $nomination) }}"
+                                                  class="inline-status-form"
+                                                  data-confirm="هل تريد تطبيق الحالة المحددة على هذا الترشيح؟">
+                                                @csrf
+                                                @method('PATCH')
+                                                <select name="status" class="control control-sm" required>
+                                                    @foreach ($nextStatuses as $value => $label)
+                                                        <option value="{{ $value }}">{{ $label }}</option>
+                                                    @endforeach
+                                                </select>
+                                                @can('OVERRIDE_CRITERIA')
+                                                    <label class="check" title="تجاوز معايير الالتحاق عند الاعتماد">
+                                                        <input type="hidden" name="override" value="0">
+                                                        <input type="checkbox" name="override" value="1"> تجاوز
+                                                    </label>
+                                                @endcan
+                                                <button type="submit" class="btn btn-sm">تطبيق</button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

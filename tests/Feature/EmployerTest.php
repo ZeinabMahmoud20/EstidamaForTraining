@@ -61,10 +61,8 @@ class EmployerTest extends TestCase
         $this->actingAs($this->actor(['EMPLOYERS_MANAGE']))
             ->get(route('employers.index'))
             ->assertOk()
-            ->assertSee('جهة الأكثر')
-            ->assertSee('جهة الوسط')
-            ->assertSee('جهة الأقل')
-            ->assertSee('2 موظف');
+            ->assertSee('2 موظف')
+            ->assertSeeInOrder(['جهة الأكثر', 'جهة الوسط', 'جهة الأقل']);
 
         $this->actingAs($this->actor(['EMPLOYERS_MANAGE']))
             ->get(route('employers.index', ['sort' => 'employees_desc']))
@@ -75,6 +73,11 @@ class EmployerTest extends TestCase
             ->get(route('employers.index', ['sort' => 'employees_asc']))
             ->assertOk()
             ->assertSeeInOrder(['جهة الأقل', 'جهة الوسط', 'جهة الأكثر']);
+
+        $this->actingAs($this->actor(['EMPLOYERS_MANAGE']))
+            ->get(route('employers.index', ['sort' => 'name']))
+            ->assertOk()
+            ->assertSeeInOrder(['جهة الأقل', 'جهة الأكثر', 'جهة الوسط']);
     }
 
     public function test_employer_can_be_created_updated_and_deleted(): void

@@ -97,6 +97,21 @@ img{max-width:100%}
 @media (max-width:640px){.dashboard-stats{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.stat--animated{animation:none}.stat--animated:hover{transform:none}.stat--animated:hover .stat__icon{transform:none}.stat--animated:hover .stat__glow{animation:none}}
 
+/* dashboard beneficiaries breakdown */
+.beneficiaries-card{margin-block-end:22px}
+.beneficiary-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.beneficiary-breakdown__item{display:flex;align-items:flex-start;gap:14px;padding:16px 18px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--paper)}
+.beneficiary-breakdown__item--employee{border-inline-start:4px solid var(--brand)}
+.beneficiary-breakdown__item--citizen{border-inline-start:4px solid var(--accent)}
+.beneficiary-breakdown__icon{width:44px;height:44px;flex:0 0 auto;border-radius:12px;display:grid;place-items:center;background:var(--brand-soft);color:var(--brand);font-size:1.1rem}
+.beneficiary-breakdown__item--citizen .beneficiary-breakdown__icon{background:var(--accent-soft);color:#b45a12}
+.beneficiary-breakdown__content{display:grid;gap:2px;min-width:0}
+.beneficiary-breakdown__label{font-weight:700;color:var(--charcoal)}
+.beneficiary-breakdown__count{font-size:1.3rem;font-weight:700;color:var(--brand-deep);line-height:1.2}
+.beneficiary-breakdown__programs{color:var(--text-soft);font-size:.9rem}
+.beneficiary-breakdown__programs strong{color:var(--charcoal)}
+@media (max-width:640px){.beneficiary-breakdown{grid-template-columns:1fr}}
+
 /* ---------- buttons ---------- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 18px;border-radius:var(--r);border:1px solid var(--brand);background:var(--brand);color:#fff;font:inherit;font-weight:600;cursor:pointer;transition:background .25s var(--ease),border-color .25s var(--ease)}
 .btn:hover{background:var(--brand-deep);border-color:var(--accent);color:#fff}
@@ -106,6 +121,12 @@ img{max-width:100%}
 .btn-ghost{background:transparent;color:var(--text);border-color:var(--line)}.btn-ghost:hover{background:var(--paper);color:var(--text)}
 .btn-sm{padding:5px 12px;font-size:.85rem}
 .btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* ---------- inline status change (list rows) ---------- */
+.inline-status-form{display:flex;align-items:center;justify-content:flex-end;gap:6px;flex-wrap:wrap}
+.inline-status-form .control-sm{width:auto;min-width:118px;padding:5px 8px;background:var(--white-soft);border:1px solid var(--line);border-radius:var(--r);font:inherit;font-size:.85rem;color:var(--text)}
+.inline-status-form .control-sm:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.inline-status-form .check{font-size:.8rem;white-space:nowrap}
 
 /* ---------- forms ---------- */
 .form-grid{display:grid;gap:16px;grid-template-columns:repeat(2,1fr)}.form-grid .full{grid-column:1/-1}

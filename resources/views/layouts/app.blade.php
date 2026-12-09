@@ -20,7 +20,10 @@
             @endforeach
 
             @if ($errors->any())
-                <x-alert type="error">يوجد أخطاء في البيانات المدخلة، برجاء مراجعة الحقول المظلّلة.</x-alert>
+                <x-alert type="error">
+                    يوجد أخطاء في البيانات المدخلة، برجاء مراجعة الحقول المظلّلة.
+                    <div style="margin-block-start:4px">{{ $errors->first() }}</div>
+                </x-alert>
             @endif
 
             @yield('content')

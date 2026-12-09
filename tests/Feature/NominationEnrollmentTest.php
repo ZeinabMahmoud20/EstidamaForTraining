@@ -42,6 +42,29 @@ class NominationEnrollmentTest extends TestCase
         $this->actingAs($user)->get(route('enrollments.index'))->assertForbidden();
     }
 
+    public function test_nominations_index_offers_a_quick_status_change_to_approvers(): void
+    {
+        $nomination = Nomination::factory()->create();
+        $approver = $this->actor(['APPROVE_NOMINATION']);
+
+        $this->actingAs($approver)
+            ->get(route('nominations.index'))
+            ->assertOk()
+            ->assertSee(route('nominations.transition', $nomination), false)
+            ->assertSee('قائمة الانتظار');
+    }
+
+    public function test_nominations_index_hides_the_quick_status_change_without_review_or_approval_permission(): void
+    {
+        $nomination = Nomination::factory()->create();
+        $nominator = $this->actor(['NOMINATE_TRAINEE']);
+
+        $this->actingAs($nominator)
+            ->get(route('nominations.index'))
+            ->assertOk()
+            ->assertDontSee(route('nominations.transition', $nomination), false);
+    }
+
     public function test_nomination_can_be_created_and_history_is_recorded(): void
     {
         $actor = $this->actor(['NOMINATE_TRAINEE']);
